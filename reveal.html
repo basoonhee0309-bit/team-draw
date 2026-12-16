@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팀 추첨</title>
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/reveal.css">
+</head>
+<body data-page="reveal" class="reveal-body">
+  <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+
+  <header class="reveal-head">
+    <span class="brand light">TeamDraw</span>
+    <h1 id="eventTitle"></h1>
+    <div class="head-right">
+      <span class="step-label" id="stepLabel" aria-live="polite"></span>
+      <label class="speed-pick">속도
+        <select id="selSpeed"><option value="slow">느리게</option><option value="normal">보통</option><option value="fast">빠르게</option></select>
+      </label>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- 시작 화면 -->
+    <section id="introPanel" class="panel-view intro">
+      <div class="draw-box" aria-hidden="true">
+        <div class="box-body"><span>?</span></div>
+        <i class="ball b1"></i><i class="ball b2"></i><i class="ball b3"></i><i class="ball b4"></i>
+      </div>
+      <h2 id="introTitle"></h2>
+      <p class="intro-sub" id="introSub"></p>
+      <p class="intro-desc" id="introDesc"></p>
+      <ul class="intro-errors" id="introErrors"></ul>
+      <button type="button" class="btn-start" id="btnStart">추첨 시작</button>
+      <p class="intro-count" id="introCount"></p>
+    </section>
+
+    <!-- 진행 화면 -->
+    <section id="playPanel" class="panel-view play" hidden>
+      <div class="phase-banner" id="phaseBanner"></div>
+      <div class="play-grid">
+        <div class="left-col">
+          <div class="pool" id="pool"></div>
+          <div class="spotlight" id="spotlight" hidden>
+            <div class="spot-team" id="spotTeam"></div>
+            <div class="spot-card" id="spotCard"><div class="spot-inner" id="spotInner">
+              <div class="spot-front">?</div>
+              <div class="spot-back"><span id="spotName"></span></div>
+            </div></div>
+          </div>
+        </div>
+        <div class="team-board" id="teamBoard"></div>
+      </div>
+    </section>
+
+    <!-- 최종 결과 -->
+    <section id="finalePanel" class="panel-view finale" hidden>
+      <h2>🎉 최종 팀 편성표</h2>
+      <div id="finaleResults"></div>
+      <div class="finale-actions no-print">
+        <button type="button" class="btn btn-light" id="btnCopy">결과 복사</button>
+        <button type="button" class="btn btn-light" id="btnPrint">인쇄</button>
+        <button type="button" class="btn btn-outline-light" id="btnReplay">다시뽑기</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <!-- 진행자 컨트롤 -->
+  <footer class="control-bar no-print" id="controlBar">
+    <button type="button" class="toggle-controls" id="btnToggleControls" aria-expanded="true" aria-label="컨트롤 접기/펴기">⌄</button>
+    <div class="controls">
+      <button type="button" class="btn btn-light" id="btnPause" hidden>⏸ 일시정지</button>
+      <button type="button" class="btn btn-light" id="btnNext" hidden>다음 ▶</button>
+      <button type="button" class="btn btn-outline-light" id="btnSkip" hidden>건너뛰기</button>
+      <button type="button" class="btn btn-outline-light" id="btnResults" hidden>결과 보기</button>
+      <span class="sep"></span>
+      <label class="check"><input type="checkbox" id="chkSound"> 효과음</label>
+      <button type="button" class="btn btn-outline-light" id="btnFullscreen">전체 화면 (F)</button>
+    </div>
+  </footer>
+
+  <script src="js/utils.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/participants.js"></script>
+  <script src="js/teams.js"></script>
+  <script src="js/assignment.js"></script>
+  <script src="js/results.js"></script>
+  <script src="js/reveal.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

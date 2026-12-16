@@ -1,0 +1,123 @@
+:root {
+  --navy-900: #071A3E;
+  --navy-800: #0B2A5B;
+  --navy-700: #123A7A;
+  --blue-600: #1F5FD1;
+  --blue-700: #1A4FB5;
+  --blue-500: #3B7DEB;
+  --sky-400: #4C9AFF;
+  --sky-200: #BBD6FF;
+  --sky-100: #DCEBFF;
+  --sky-50: #EEF5FF;
+  --bg: #F3F7FE;
+  --surface: #FFFFFF;
+  --border: #D3E1F7;
+  --text: #0F1F3D;
+  --muted: #5B6B8A;
+  --ok: #1B8A5A;
+  --warn: #B26A00;
+  --danger: #C62F3D;
+  --radius: 14px;
+  --shadow: 0 6px 22px rgba(11, 42, 91, 0.10);
+  --font: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+h1, h2, h3 { line-height: 1.25; letter-spacing: -0.01em; }
+
+:focus-visible { outline: 3px solid var(--sky-400); outline-offset: 2px; }
+
+/* 버튼 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 16px; border-radius: 10px; font-weight: 700; font-size: 14px;
+  border: 1.5px solid transparent; transition: background .15s, transform .1s, box-shadow .15s;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled, .btn.disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--blue-600); color: #fff; box-shadow: 0 4px 12px rgba(31, 95, 209, .3); }
+.btn-primary:hover:not(:disabled) { background: var(--blue-700); }
+.btn-secondary { background: var(--sky-50); color: var(--blue-700); border-color: var(--sky-200); }
+.btn-secondary:hover:not(:disabled) { background: var(--sky-100); }
+.btn-ghost { color: var(--muted); padding: 7px 10px; }
+.btn-ghost:hover:not(:disabled) { background: var(--sky-50); color: var(--blue-700); }
+.btn-lg { padding: 15px 26px; font-size: 17px; border-radius: 12px; }
+.danger-text { color: var(--danger) !important; }
+.btn.wide { width: 100%; margin-top: 8px; }
+.grow { flex: 1; }
+
+/* 폼 */
+input[type="text"], input[type="number"], textarea, select {
+  width: 100%; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 9px;
+  background: #fff; transition: border-color .15s, box-shadow .15s;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none; border-color: var(--blue-500); box-shadow: 0 0 0 3px rgba(59, 125, 235, .2);
+}
+textarea { resize: vertical; }
+.field { display: block; font-weight: 700; font-size: 13px; color: var(--navy-800); margin-bottom: 12px; }
+.field em { color: var(--danger); font-style: normal; }
+.field small { font-weight: 500; color: var(--muted); }
+.field > input, .field > textarea, .field > select { margin-top: 5px; font-weight: 500; font-size: 14px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.check input { width: 18px; height: 18px; accent-color: var(--blue-600); }
+
+/* 로고 / 브랜드 */
+.logo {
+  width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center;
+  background: linear-gradient(145deg, var(--blue-500), var(--navy-800)); color: #fff;
+  font-size: 34px; font-weight: 900; box-shadow: 0 8px 20px rgba(11, 42, 91, .3);
+}
+.logo.sm { width: 30px; height: 30px; border-radius: 9px; font-size: 17px; box-shadow: none; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; color: var(--navy-800); }
+.brand.light { color: #fff; opacity: .85; font-size: 15px; }
+
+/* 시작 화면 */
+.home { min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(circle at 20% 10%, #DCEBFF 0%, transparent 45%), linear-gradient(160deg, #EEF5FF, #CFE0FA); }
+.home-card { width: min(560px, 100%); background: var(--surface); border-radius: 24px; padding: 40px 34px;
+  text-align: center; box-shadow: 0 20px 50px rgba(11, 42, 91, .18); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.home-card h1 { font-size: 34px; color: var(--navy-800); }
+.lead { color: var(--muted); font-size: 16px; }
+.home-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 10px; }
+.home-active { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 12px;
+  background: var(--sky-50); border: 1px solid var(--sky-200); font-size: 14px; color: var(--muted); }
+.home-active strong { color: var(--navy-800); font-size: 17px; }
+.tag { font-size: 12px; font-weight: 800; color: var(--blue-600); }
+.home-notes { text-align: left; font-size: 13px; color: var(--muted); display: grid; gap: 5px; margin-top: 8px; }
+.home-notes li::before { content: "• "; color: var(--blue-500); }
+
+/* 토스트 */
+.toast-box { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 100; display: grid; gap: 8px; width: min(92vw, 420px); }
+.toast { padding: 12px 16px; border-radius: 10px; background: var(--navy-800); color: #fff; font-size: 14px; font-weight: 600;
+  box-shadow: var(--shadow); transition: opacity .3s, transform .3s; }
+.toast.success { background: var(--ok); }
+.toast.error { background: var(--danger); }
+.toast.hide { opacity: 0; transform: translateY(8px); }
+.copy-fallback { position: fixed; inset: 20% 10%; z-index: 99; width: 80%; height: 50%; }
+
+/* 인쇄 */
+@media print {
+  .no-print, .topbar, .control-bar, .progress, .reveal-head .brand, .confetti { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .result-card { break-inside: avoid; border: 1px solid #999 !important; background: #fff !important; color: #000 !important; }
+  .result-card header { background: #eee !important; color: #000 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* 학년 배지 */
+.gbadge { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; color: #fff; background: var(--blue-600); margin-right: 6px; vertical-align: middle; }
+.gbadge.g1 { background: #2E9E6B; }
+.gbadge.g2 { background: #1F5FD1; }
+.gbadge.g3 { background: #7A4FD1; }

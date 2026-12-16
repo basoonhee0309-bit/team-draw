@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>관리자 · 팀 편성</title>
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body data-page="admin">
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="logo sm" aria-hidden="true">T</span> TeamDraw</a>
+    <div class="topbar-center">
+      <select id="selEvent" aria-label="저장된 행사 선택"></select>
+      <button type="button" class="btn btn-ghost" id="btnNewEvent">＋ 새 행사</button>
+      <button type="button" class="btn btn-ghost danger-text" id="btnDeleteEvent">행사 삭제</button>
+    </div>
+    <div class="topbar-right">
+      <span id="saveState" class="save-state">새 행사</span>
+      <button type="button" class="btn btn-secondary" id="btnSave">💾 저장</button>
+      <button type="button" class="btn btn-primary" id="btnCopyLink">🔗 추첨 링크 복사</button>
+      <button type="button" class="btn btn-secondary" id="btnGoReveal">🎬 추첨 화면 열기</button>
+    </div>
+  </header>
+
+  <div class="mode-banner">
+    <strong>관리자 지정 편성</strong> — 이 화면에서 정한 팀 배정이 그대로 공개됩니다. 무작위 추첨이 아닙니다.
+  </div>
+
+  <main class="admin-layout">
+    <aside class="side">
+      <section class="panel">
+        <h2>① 행사 정보</h2>
+        <label class="field">행사 제목 <em>*</em>
+          <input type="text" id="inpTitle" maxlength="60" placeholder="예) 2026 종강 파티 팀 추첨">
+        </label>
+        <label class="field">설명 (선택)
+          <textarea id="inpDesc" rows="2" maxlength="200" placeholder="행사 한 줄 소개"></textarea>
+        </label>
+        <label class="field">팀 개수
+          <input type="number" id="inpTeamCount" min="2" max="20" value="4">
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>② 참가자 등록</h2>
+        <label class="field">학년 (이름만 입력할 때 적용)
+          <select id="selBatchGrade"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select>
+        </label>
+        <label class="field">이름 붙여넣기 <small>(한 줄에 한 명 · 학년 따로 지정: 이름,2)</small>
+          <textarea id="inpNames" rows="6" placeholder="김민수&#10;이지은,2&#10;박서준,3"></textarea>
+        </label>
+        <div class="row">
+          <button type="button" class="btn btn-primary grow" id="btnAddNames">참가자 추가</button>
+          <button type="button" class="btn btn-secondary" id="btnSample">샘플 채우기</button>
+        </div>
+        <div class="row"><button type="button" class="btn btn-secondary grow" id="btnAutoBalance">⚖ 학년별 균등 자동 배분</button></div>
+        <div class="row small-actions">
+          <button type="button" class="btn btn-ghost" id="btnClearAssign">배정 초기화</button>
+          <button type="button" class="btn btn-ghost danger-text" id="btnClearParticipants">명단 비우기</button>
+        </div>
+        <p class="hint">동일한 이름은 허용되며 (1), (2)로 구분됩니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2>③ 추첨 연출 설정</h2>
+        <label class="field">연출 방식
+          <select id="selAnimation">
+            <option value="card-flip">카드 뒤집기</option>
+            <option value="slot">이름 슬롯 (빠르게 바뀌다 멈춤)</option>
+          </select>
+        </label>
+        <label class="field">공개 속도
+          <select id="selSpeed">
+            <option value="slow">느리게</option>
+            <option value="normal">보통</option>
+            <option value="fast">빠르게</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="chkSound"> 효과음 사용</label>
+      </section>
+
+      <section class="panel">
+        <h2>④ 백업 · 데이터</h2>
+        <div class="row">
+          <button type="button" class="btn btn-secondary grow" id="btnExport">JSON 내보내기</button>
+          <label class="btn btn-secondary grow file-btn">JSON 가져오기
+            <input type="file" id="fileImport" accept="application/json,.json" hidden>
+          </label>
+        </div>
+        <button type="button" class="btn btn-ghost danger-text wide" id="btnClearAll">행사 종료 · 모든 데이터 삭제</button>
+        <p class="hint">데이터는 이 브라우저에만 저장됩니다. 참가자에게는 상단의 「추첨 링크 복사」로 만든 링크를 보내세요 (편성 내용이 링크에 담깁니다).</p>
+      </section>
+    </aside>
+
+    <section class="board" id="board">
+      <div id="validation" class="validation"></div>
+
+      <div class="panel pool">
+        <header class="panel-head">
+          <h2>미배정 참가자 <span class="count" id="unassignedCount">0</span></h2>
+          <span class="muted">전체 <strong id="totalCount">0</strong>명</span>
+        </header>
+        <div class="drop-zone pool-zone" data-team-id="" id="unassignedList"></div>
+      </div>
+
+      <div class="team-grid" id="teamGrid"></div>
+    </section>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/participants.js"></script>
+  <script src="js/teams.js"></script>
+  <script src="js/assignment.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

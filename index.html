@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팀 편성 추첨 · TeamDraw</title>
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/common.css">
+</head>
+<body data-page="home">
+  <main class="home">
+    <div class="home-card">
+      <div class="logo" aria-hidden="true">T</div>
+      <h1>팀 편성 추첨</h1>
+      <p class="lead">관리자가 정한 팀 구성을, 두근두근 추첨 연출로 공개하세요.</p>
+
+      <div class="home-actions">
+        <a class="btn btn-primary btn-lg" href="admin.html">관리자 · 팀 편성하기</a>
+        <a class="btn btn-secondary btn-lg" href="reveal.html" id="homeReveal">추첨 화면 열기</a>
+      </div>
+
+      <div class="home-active" id="homeActive" hidden>
+        <span class="tag">최근 행사</span>
+        <strong data-title></strong>
+        <span data-meta></span>
+      </div>
+
+      <ul class="home-notes">
+        <li>팀 배정은 관리자가 직접 지정한 결과이며, 추첨 연출은 공개 순서만 보여줍니다.</li>
+        <li>데이터는 이 브라우저(localStorage)에만 저장됩니다. JSON 백업을 권장합니다.</li>
+        <li>행사·레크리에이션용 도구입니다. 상금·채용·평가 등 공정성이 필요한 용도에는 사용하지 마세요.</li>
+      </ul>
+    </div>
+  </main>
+  <script src="js/utils.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/participants.js"></script>
+  <script src="js/teams.js"></script>
+  <script src="js/assignment.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
