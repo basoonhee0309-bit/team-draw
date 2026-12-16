@@ -413,7 +413,11 @@ function toggleFullscreen() {
 function loadRevealEvent() {
   const m = location.hash.match(/^#d=(.+)$/);
   if (m) return { event: decodeSharedEvent(m[1]), error: "" };
-  try { return { event: getActiveEvent(), error: "" }; } catch (e) { return { event: null, error: e.message }; }
+  try {
+    const stored = getActiveEvent();
+    if (stored) return { event: stored, error: "" };
+  } catch (e) { /* 아래 안내로 처리 */ }
+  return { event: null, error: "링크 뒤쪽의 '#d=…' 부분이 빠진 것 같습니다. 관리자 화면의 「추첨 링크 복사」로 만든 링크 전체를 그대로 열어 주세요." };
 }
 
 // 학년별로 섞어서 팀에 돌아가며 배치한다. 학년별·팀별 인원이 최대한 균등하다.

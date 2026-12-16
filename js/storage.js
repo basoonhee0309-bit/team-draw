@@ -104,23 +104,50 @@ function importEvent(file) {
 }
 
 /* ---------- 추첨 화면 공유 링크 (데이터를 URL에 담아 어느 기기에서든 열기) ---------- */
+// 링크가 짧아지도록 꼭 필요한 값만 담는다. (메신저에서 긴 링크가 잘리는 문제 방지)
 function encodeEventForShare(event) {
-  const bytes = new TextEncoder().encode(JSON.stringify(event));
+  const teams = [...event.teams].sort((a, b) => a.order - b.order);
+  const compact = {
+    i: event.id,
+    t: event.title,
+    d: event.description || "",
+    s: [event.drawSettings.animation, event.drawSettings.revealSpeed, event.drawSettings.soundEnabled ? 1 : 0],
+    T: teams.map((t) => [t.name, t.targetSize]),
+    P: event.participants.map((p) => [p.name, p.grade, teams.findIndex((t) => t.id === p.teamId), p.revealOrder])
+  };
+  const bytes = new TextEncoder().encode(JSON.stringify(compact));
   let bin = "";
   bytes.forEach((b) => { bin += String.fromCharCode(b); });
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return "2." + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function expandCompactEvent(c) {
+  const event = createEventObject(c.t, c.d, c.T.length);
+  event.id = c.i;
+  event.status = "ready";
+  event.teams.forEach((t, k) => { t.name = c.T[k][0]; t.targetSize = c.T[k][1]; });
+  event.drawSettings.animation = c.s[0];
+  event.drawSettings.revealSpeed = c.s[1];
+  event.drawSettings.soundEnabled = !!c.s[2];
+  event.participants = c.P.map((p, k) => ({
+    id: "p" + k, name: p[0], grade: p[1], teamId: p[2] >= 0 ? event.teams[p[2]].id : null, revealOrder: p[3]
+  }));
+  return event;
 }
 
 function decodeSharedEvent(text) {
   try {
-    const b64 = text.replace(/-/g, "+").replace(/_/g, "/");
+    const compact = text.startsWith("2.");
+    const raw = compact ? text.slice(2) : text;
+    const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
     const bin = atob(b64 + "===".slice((b64.length + 3) % 4));
     const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-    const event = JSON.parse(new TextDecoder().decode(bytes));
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    const event = compact ? expandCompactEvent(data) : data;
     validateEventShape(event);
     return event;
   } catch (e) {
-    throw new Error("추첨 링크가 올바르지 않거나 손상되었습니다. 관리자에게 링크를 다시 받아 주세요.");
+    throw new Error("추첨 링크가 끝까지 복사되지 않았거나 손상되었습니다. 링크 전체를 다시 복사해 주세요.");
   }
 }
 
