@@ -154,7 +154,8 @@ function decodeSharedEvent(text) {
 function buildRevealUrl(event) {
   const base = new URL("reveal.html", location.href);
   base.hash = "";
-  return base.href + "#d=" + encodeEventForShare(event);
+  base.search = "";
+  return base.href + "?d=" + encodeEventForShare(event);
 }
 
 function clearAllData() {

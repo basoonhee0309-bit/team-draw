@@ -411,13 +411,13 @@ function toggleFullscreen() {
 
 // 추첨 링크(#d=...)가 있으면 그 데이터를, 없으면 이 브라우저에 저장된 행사를 사용한다.
 function loadRevealEvent() {
-  const m = location.hash.match(/^#d=(.+)$/);
+  const m = location.search.match(/[?&]d=([^&#]+)/) || location.hash.match(/^#d=(.+)$/);
   if (m) return { event: decodeSharedEvent(m[1]), error: "" };
   try {
     const stored = getActiveEvent();
     if (stored) return { event: stored, error: "" };
   } catch (e) { /* 아래 안내로 처리 */ }
-  return { event: null, error: "링크 뒤쪽의 '#d=…' 부분이 빠진 것 같습니다. 관리자 화면의 「추첨 링크 복사」로 만든 링크 전체를 그대로 열어 주세요." };
+  return { event: null, error: "링크 뒤쪽(d=…) 부분이 빠진 것 같습니다. 아래 칸에 관리자가 보낸 링크 전체를 붙여넣어 주세요." };
 }
 
 // 학년별로 섞어서 팀에 돌아가며 배치한다. 학년별·팀별 인원이 최대한 균등하다.
@@ -458,6 +458,12 @@ function initReveal() {
     $r("introSub").textContent = loadError || "관리자에게 추첨 링크를 받아 주세요.";
     $r("btnStart").hidden = true;
     $r("controlBar").hidden = true;
+    $r("linkPaste").hidden = false;
+    $r("btnOpenLink").addEventListener("click", () => {
+      const m = $r("inpLink").value.match(/[?&#]d=([^&#\s]+)/);
+      if (!m) { showToast("링크에서 추첨 정보를 찾지 못했습니다. 링크 전체를 붙여넣어 주세요.", "error"); return; }
+      location.href = location.pathname + "?d=" + m[1];
+    });
     return;
   }
 

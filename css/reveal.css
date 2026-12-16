@@ -167,3 +167,6 @@
 .speed-pick { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--sky-200); }
 .speed-pick select { width: auto; padding: 5px 8px; font-size: 13px; background: #fff; color: var(--navy-800); }
 @media (max-width: 720px) { .head-right { justify-self: center; } }
+
+.link-paste { display: flex; gap: 8px; width: min(560px, 92vw); }
+.link-paste input { flex: 1; padding: 12px 14px; border-radius: 10px; }
