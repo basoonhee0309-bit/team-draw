@@ -155,7 +155,8 @@ function buildRevealUrl(event) {
   const base = new URL("reveal.html", location.href);
   base.hash = "";
   base.search = "";
-  return base.href + "?d=" + encodeEventForShare(event);
+  // v=는 다른 PC의 오래된 캐시를 피하기 위한 값이다.
+  return base.href + "?v=" + Date.now().toString(36) + "&d=" + encodeEventForShare(event);
 }
 
 function clearAllData() {
