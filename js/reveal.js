@@ -381,7 +381,6 @@ function completeReveal() {
 
 function restartReveal() {
   clearTimeout(revealTimer);
-  if (pendingUpdate) applyPendingUpdate();
   revealState.runId += 1;
   Object.assign(revealState, { status: "idle", stepIndex: 0, isPaused: false, busy: false, revealedParticipantIds: [] });
   resetStage();
@@ -443,24 +442,7 @@ function applyEvent(event) {
   revealSteps = buildSteps(revealEvent, revealTeams);
 }
 
-let currentVersion = null;
-let pendingUpdate = null;
-
 function initReveal() {
-  const q = location.search.match(/[?&]c=(\d+)/);
-  const hasData = /[?&#]d=/.test(location.search + location.hash);
-  const code = q ? q[1] : (!hasData ? localStorage.getItem(KEY_LAST_CODE) || "" : "");
-  if (code && isValidCode(code)) {
-    showPanel("introPanel");
-    $r("introTitle").textContent = "불러오는 중…";
-    $r("introSub").textContent = "";
-    fetchPublished(code).then((res) => {
-      localStorage.setItem(KEY_LAST_CODE, code);
-      currentVersion = res.version;
-      initRevealWith(res.event, "", code);
-    }).catch((e) => initRevealWith(null, e.message, ""));
-    return;
-  }
   let event = null;
   let loadError = "";
   try {
@@ -470,7 +452,7 @@ function initReveal() {
   } catch (e) {
     loadError = e.message;
   }
-  initRevealWith(event, loadError, "");
+  initRevealWith(event, loadError);
 }
 
 function renderIntro(event) {
@@ -489,54 +471,25 @@ function renderIntro(event) {
   }
 }
 
-function applyPendingUpdate() {
-  if (!pendingUpdate) return;
-  applyEvent(pendingUpdate);
-  pendingUpdate = null;
-  renderIntro(revealEvent);
-  showToast("관리자가 수정한 최신 편성을 불러왔습니다.", "success");
-}
-
-function startPolling(code) {
-  setInterval(async () => {
-    try {
-      const res = await fetchPublished(code);
-      if (res.version === currentVersion) return;
-      currentVersion = res.version;
-      pendingUpdate = res.event;
-      if (revealState.status === "idle") applyPendingUpdate();
-      else showToast("새 편성이 게시되었습니다. 이번 추첨이 끝나면 반영됩니다.");
-    } catch (e) { /* 일시적 네트워크 오류는 다음 주기에 재시도 */ }
-  }, 20000);
-}
-
-function initRevealWith(event, loadError, code) {
+function initRevealWith(event, loadError) {
   if (!event) {
     showPanel("introPanel");
-    $r("introTitle").textContent = "행사 코드를 입력하세요";
-    $r("introSub").textContent = loadError || "관리자에게 받은 행사 코드(숫자)를 입력하면 추첨을 시작할 수 있어요.";
+    $r("introTitle").textContent = "추첨할 행사를 찾을 수 없어요";
+    $r("introSub").textContent = loadError || "관리자에게 추첨 링크를 받아 주세요.";
     $r("introDesc").textContent = "";
     $r("introCount").textContent = "";
     $r("btnStart").hidden = true;
     $r("controlBar").hidden = true;
     $r("linkPaste").hidden = false;
     const open = () => {
-      const v = $r("inpLink").value.trim();
-      if (/^\d+$/.test(v)) {
-        if (!isValidCode(v)) { showToast("행사 코드는 6~10자리 숫자입니다.", "error"); return; }
-        localStorage.setItem(KEY_LAST_CODE, v);
-        location.href = location.pathname + "?c=" + v;
-        return;
-      }
-      const m = v.match(/[?&#]d=([^&#\s]+)/);
-      if (!m) { showToast("행사 코드(숫자)를 입력해 주세요.", "error"); return; }
+      const m = $r("inpLink").value.match(/[?&#]d=([^&#\s]+)/);
+      if (!m) { showToast("링크에서 추첨 정보를 찾지 못했습니다. 링크 전체를 붙여넣어 주세요.", "error"); return; }
       location.href = location.pathname + "?d=" + m[1];
     };
     $r("inpLink").addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
     $r("btnOpenLink").addEventListener("click", open);
     return;
   }
-  if (code) startPolling(code);
 
   revealEvent = deepFreeze(event);
   revealLabels = getParticipantLabels(revealEvent);
