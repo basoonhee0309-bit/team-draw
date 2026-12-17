@@ -25,12 +25,19 @@ function newBlankEvent() {
   admin.ev = createEventObject("", "", 4);
   admin.dirty = false;
   admin.saved = false;
+  syncCodeInput();
+}
+
+function syncCodeInput() {
+  const el = document.getElementById("inpCode");
+  if (el) el.value = localStorage.getItem(KEY_EVENT_CODE_PREFIX + admin.ev.id) || "";
 }
 
 function loadAdminEvent(event) {
   admin.ev = event;
   admin.dirty = false;
   admin.saved = true;
+  syncCodeInput();
 }
 
 function confirmDiscard() {
@@ -215,7 +222,6 @@ function prepareRevealUrl() {
   if (!saveCurrent(true)) return null;
   const result = validateAssignments(admin.ev);
   if (!result.valid) { renderValidation(); showToast("편성 오류를 먼저 해결해 주세요.", "error"); return null; }
-  if (result.warnings.length && !confirm("경고가 있습니다:\n\n" + result.warnings.join("\n") + "\n\n그래도 진행할까요?")) return null;
   return buildRevealUrl(admin.ev);
 }
 
@@ -233,6 +239,28 @@ async function copyRevealLink() {
   } catch (e) {
     prompt("아래 추첨 링크를 복사하세요", url);
   }
+}
+
+async function publishCurrent() {
+  if (!prepareRevealUrl()) return;
+  const code = $a("inpCode").value.trim();
+  if (!isValidCode(code)) { showToast("행사 코드는 6~10자리 숫자로 입력해 주세요.", "error"); return; }
+  let token = localStorage.getItem(KEY_GH_TOKEN);
+  if (!token) {
+    token = (prompt("GitHub 토큰을 입력하세요. (이 저장소 한정, Contents 쓰기 권한. 이 PC 브라우저에만 저장됩니다.)") || "").trim();
+    if (!token) return;
+  }
+  const btn = $a("btnPublish");
+  btn.disabled = true;
+  try {
+    await publishEvent(code, admin.ev, token);
+    localStorage.setItem(KEY_GH_TOKEN, token);
+    localStorage.setItem(KEY_EVENT_CODE_PREFIX + admin.ev.id, code);
+    showToast("코드 " + code + " 로 게시했습니다. 다른 PC는 약 1분 안에 자동 반영됩니다.", "success");
+  } catch (e) {
+    if (/토큰/.test(e.message)) localStorage.removeItem(KEY_GH_TOKEN);
+    showToast(e.message, "error");
+  } finally { btn.disabled = false; }
 }
 
 function initAdmin() {
@@ -338,6 +366,7 @@ function initAdmin() {
   $a("btnSave").addEventListener("click", () => saveCurrent(false));
   $a("btnGoReveal").addEventListener("click", goReveal);
   $a("btnCopyLink").addEventListener("click", copyRevealLink);
+  $a("btnPublish").addEventListener("click", publishCurrent);
 
   $a("btnNewEvent").addEventListener("click", () => {
     if (!confirmDiscard()) return;

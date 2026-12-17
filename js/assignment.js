@@ -45,9 +45,8 @@ function validateAssignments(event) {
     if (participantIds.has(p.id)) errors.push("중복된 참가자 ID가 있습니다.");
     participantIds.add(p.id);
     if (!GRADES.includes(p.grade)) errors.push(labels[p.id] + ": 학년이 지정되지 않았습니다.");
-    if (!p.teamId) {
-      errors.push(labels[p.id] + ": 미배정 상태입니다.");
-    } else if (!teamIds.has(p.teamId)) {
+    // 팀은 추첨 시점에 무작위로 정해지므로 미배정은 오류가 아니다.
+    if (p.teamId && !teamIds.has(p.teamId)) {
       errors.push(labels[p.id] + ": 존재하지 않는 팀에 배정되어 있습니다.");
     }
   }
