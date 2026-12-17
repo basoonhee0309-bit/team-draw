@@ -421,15 +421,46 @@ function loadRevealEvent() {
   return { event: null, error: "링크 뒤쪽(d=…) 부분이 빠진 것 같습니다. 아래 칸에 관리자가 보낸 링크 전체를 붙여넣어 주세요." };
 }
 
-// 학년별로 섞어서 팀에 돌아가며 배치한다. 학년별·팀별 인원이 최대한 균등하다.
+// 같은 묶음은 한 팀에 함께 넣고, 나머지는 학년별 인원이 고르게 되도록 무작위로 배치한다.
 function randomizeTeams(event) {
   const copy = deepClone(event);
   const teams = [...copy.teams].sort((a, b) => a.order - b.order);
-  let ptr = Math.floor(Math.random() * teams.length);
+  const cnt = {};
+  const total = {};
+  teams.forEach((t) => { cnt[t.id] = { 1: 0, 2: 0, 3: 0 }; total[t.id] = 0; });
+  const pickBest = (score) => {
+    let best = [];
+    let bestScore = Infinity;
+    teams.forEach((t) => {
+      const s = score(t);
+      if (s < bestScore) { bestScore = s; best = [t]; } else if (s === bestScore) best.push(t);
+    });
+    return best[Math.floor(Math.random() * best.length)];
+  };
+  const place = (members, team) => members.forEach((p) => {
+    p.teamId = team.id;
+    cnt[team.id][p.grade] += 1;
+    total[team.id] += 1;
+  });
+
+  const groups = {};
+  copy.participants.forEach((p) => { if (p.group) (groups[p.group] = groups[p.group] || []).push(p); });
+  const groupList = shuffleArray(Object.values(groups)).sort((a, b) => b.length - a.length);
+  groupList.forEach((members) => {
+    const best = pickBest((t) => {
+      let s = 0;
+      GRADES.forEach((g) => {
+        const add = members.filter((p) => p.grade === g).length;
+        s += (cnt[t.id][g] + add) ** 2;
+      });
+      return s * 1000 + (total[t.id] + members.length) ** 2;
+    });
+    place(members, best);
+  });
+
   GRADES.forEach((g) => {
-    shuffleArray(copy.participants.filter((p) => p.grade === g)).forEach((p) => {
-      p.teamId = teams[ptr % teams.length].id;
-      ptr += 1;
+    shuffleArray(copy.participants.filter((p) => p.grade === g && !p.group)).forEach((p) => {
+      place([p], pickBest((t) => cnt[t.id][g] * 1000 + total[t.id]));
     });
   });
   return copy;

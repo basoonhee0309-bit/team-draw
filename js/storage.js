@@ -113,7 +113,7 @@ function encodeEventForShare(event) {
     d: event.description || "",
     s: [event.drawSettings.animation, event.drawSettings.revealSpeed, event.drawSettings.soundEnabled ? 1 : 0],
     T: teams.map((t) => [t.name, t.targetSize]),
-    P: event.participants.map((p) => [p.name, p.grade, teams.findIndex((t) => t.id === p.teamId), p.revealOrder])
+    P: event.participants.map((p) => [p.name, p.grade, teams.findIndex((t) => t.id === p.teamId), p.revealOrder, p.group || 0])
   };
   const bytes = new TextEncoder().encode(JSON.stringify(compact));
   let bin = "";
@@ -130,7 +130,7 @@ function expandCompactEvent(c) {
   event.drawSettings.revealSpeed = c.s[1];
   event.drawSettings.soundEnabled = !!c.s[2];
   event.participants = c.P.map((p, k) => ({
-    id: "p" + k, name: p[0], grade: p[1], teamId: p[2] >= 0 ? event.teams[p[2]].id : null, revealOrder: p[3]
+    id: "p" + k, name: p[0], grade: p[1], teamId: p[2] >= 0 ? event.teams[p[2]].id : null, revealOrder: p[3], group: p[4] || null
   }));
   return event;
 }

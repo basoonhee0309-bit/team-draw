@@ -76,3 +76,6 @@
 .chip-grade { width: auto; padding: 2px 3px; font-size: 11px; font-weight: 800; border-radius: 7px; color: #fff; border: none; }
 .chip-grade.g1 { background: #2E9E6B; } .chip-grade.g2 { background: #1F5FD1; } .chip-grade.g3 { background: #7A4FD1; } .chip-grade.gnull { background: #C62F3D; }
 .grade-line { display: flex; gap: 4px; padding: 0 12px 6px; flex-wrap: wrap; }
+
+.chip-group { width: auto; padding: 2px 3px; font-size: 11px; border-radius: 7px; max-width: 74px; }
+.chip.grouped { border-color: var(--gc); box-shadow: inset 4px 0 0 var(--gc); }

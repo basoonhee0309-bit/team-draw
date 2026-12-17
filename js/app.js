@@ -62,9 +62,13 @@ function chipHtml(p, labels) {
   const ev = admin.ev;
   const options = '<option value="">미배정</option>' + ev.teams.map((t) =>
     '<option value="' + t.id + '"' + (p.teamId === t.id ? " selected" : "") + ">" + escapeHtml(t.name) + "</option>").join("");
-  return '<div class="chip" draggable="true" data-id="' + p.id + '">' +
+  const gOpts = '<option value="">묶음 없음</option>' + Array.from({ length: 10 }, (_, i) =>
+    '<option value="' + (i + 1) + '"' + (p.group === i + 1 ? " selected" : "") + ">묶음 " + (i + 1) + "</option>").join("");
+  return '<div class="chip' + (p.group ? " grouped" : "") + '" draggable="true" data-id="' + p.id + '"' +
+    (p.group ? ' style="--gc:hsl(' + ((p.group * 47) % 360) + ',70%,45%)"' : "") + ">" +
     '<select class="chip-grade g' + p.grade + '" aria-label="학년">' +
     '<option value="">?</option>' + GRADES.map((g) => '<option value="' + g + '"' + (p.grade === g ? " selected" : "") + ">" + g + "학년</option>").join("") + "</select>" +
+    '<select class="chip-group" aria-label="같은 팀 묶음">' + gOpts + "</select>" +
     '<span class="chip-name" title="' + escapeHtml(labels[p.id]) + '">' + escapeHtml(labels[p.id]) + "</span>" +
     '<select class="chip-move" aria-label="' + escapeHtml(labels[p.id]) + ' 팀 이동">' + options + "</select>" +
     '<button type="button" class="icon-btn" data-act="edit" aria-label="' + escapeHtml(labels[p.id]) + ' 이름 수정">✎</button>' +
@@ -305,6 +309,11 @@ function initAdmin() {
     const t = e.target;
     if (t.classList.contains("chip-grade")) {
       updateParticipantGrade(admin.ev, t.closest(".chip").dataset.id, Number(t.value) || null);
+      markDirty();
+      renderBoard();
+    } else if (t.classList.contains("chip-group")) {
+      const gp = admin.ev.participants.find((x) => x.id === t.closest(".chip").dataset.id);
+      if (gp) gp.group = Number(t.value) || null;
       markDirty();
       renderBoard();
     } else if (t.classList.contains("chip-move")) {
